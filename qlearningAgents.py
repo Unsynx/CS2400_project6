@@ -107,7 +107,7 @@ class QLearningAgent(ReinforcementAgent):
           probability self.epsilon, we should take a random action and
           take the best policy action otherwise.  Note that if there are
           no legal actions, which is the case at the terminal state, you
-          should choose None as the action.
+          should choose None as the action.python gridworld.py -a q -k 100
 
           HINT: You might want to use util.flipCoin(prob)
           HINT: To pick randomly from a list, use random.choice(list)
@@ -116,7 +116,10 @@ class QLearningAgent(ReinforcementAgent):
         legalActions = self.getLegalActions(state)
         action = None
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        if util.flipCoin(self.epsilon):
+            action = random.choice(self.getLegalActions(state))
+        else:
+            action = self.computeActionFromQValues(state)
 
         return action
 

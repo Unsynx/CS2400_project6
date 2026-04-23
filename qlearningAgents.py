@@ -43,7 +43,7 @@ class QLearningAgent(ReinforcementAgent):
         ReinforcementAgent.__init__(self, **args)
 
         "*** YOUR CODE HERE ***"
-        # "2D array", states, actions
+        # use a single tuple for (state, action)
         self.qValues = util.Counter()
 
     def getQValue(self, state, action):
@@ -53,10 +53,8 @@ class QLearningAgent(ReinforcementAgent):
           or the Q node value otherwise
         """
         "*** YOUR CODE HERE ***"
-        try:
-            return self.qValues.get(state).get(action)
-        except KeyError:
-            return 0.0
+        # util.Counter returns 0 by default
+        return self.qValues[(state, action)]
 
     def computeValueFromQValues(self, state):
         """
@@ -66,32 +64,16 @@ class QLearningAgent(ReinforcementAgent):
           terminal state, you should return a value of 0.0.
         """
         "*** YOUR CODE HERE ***"
-        """
-        In computeActionFromQValues(), you should break ties randomly for better behavior.  
-        (As compared with having an arbitrary preference for certain actions due to the 
-        order in which you consider them.)  Although for large problems it can be somewhat slow, 
-        the random.choice() function gives a simple solution here.
-        """
-        unchecked_actions = self.getLegalActions(state)
-        choices = []
-        best = -math.inf
-        actions: util.Counter = self.qValues.get(state)
-        for action, value in actions.items():
-            if value > best:
-                choices.clear()
-                choices.append(action)
-                best = value
-            elif value == best:
-                choices.append(action)
-            unchecked_actions.remove(action)
+        legal_actions = self.getLegalActions(state)
+        if not legal_actions: return 0.0
 
-        if best <= 0:
-            if best == 0: unchecked_actions.extend(choices)
-            return random.choice(unchecked_actions)
+        # self.qValues.argMax() can't use, as all states are mixed
+        max_value = -math.inf
+        for action in legal_actions:
+            value = self.getQValue(state, action)
+            if value > max_value: max_value = value
 
-        return random.choice(choices)
-
-        # doesn't return numerical values
+        return max_value
 
     def computeActionFromQValues(self, state):
         """
@@ -100,11 +82,24 @@ class QLearningAgent(ReinforcementAgent):
           you should return None.
         """
         "*** YOUR CODE HERE ***"
-        legal_actions = self.getLegalActions(state)
-        if legal_actions.is_empty(): return None
-        return self.computeValueFromQValues(state)
+        """
+        In computeActionFromQValues(), you should break ties randomly for better behavior.  
+        (As compared with having an arbitrary preference for certain actions due to the 
+        order in which you consider them.)  Although for large problems it can be somewhat slow, 
+        the random.choice() function gives a simple solution here.
+        """
+        choices = []
+        best = -math.inf
+        for action in self.getLegalActions(state):
+            value = self.getQValue(state, action)
+            if value > best:
+                choices.clear()
+                choices.append(action)
+                best = value
+            elif value == best:
+                choices.append(action)
 
-
+        return random.choice(choices)
 
     def getAction(self, state):
         """
@@ -137,7 +132,7 @@ class QLearningAgent(ReinforcementAgent):
         "*** YOUR CODE HERE ***"
         new_q_value = (1 - self.alpha) * self.getQValue(state, action)
         new_q_value += self.alpha * (reward + self.discount * self.computeValueFromQValues(nextState))
-        self.qValues[state][action] = new_q_value
+        self.qValues[(state, action)] = new_q_value
 
     def getPolicy(self, state):
         return self.computeActionFromQValues(state)

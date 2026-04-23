@@ -200,8 +200,8 @@ class ApproximateQAgent(PacmanQAgent):
         "*** YOUR CODE HERE ***"
         features = self.featExtractor.getFeatures(state, action)
         q_value = 0
-        for value in features.values():
-            q_value += value * self.weights[(state, action)]
+        for key, value in features.items():
+            q_value += value * self.weights[key]
 
         return q_value
 
@@ -213,8 +213,8 @@ class ApproximateQAgent(PacmanQAgent):
         features = self.featExtractor.getFeatures(state, action)
 
         for key, value in features.items():
-            diff = self.getQValue(state, action) - self.computeValueFromQValues(nextState)
-            self.weights[key] += self.alpha * value * (reward + self.discount * diff)
+            diff = self.discount * self.computeValueFromQValues(nextState) - self.getQValue(state, action)
+            self.weights[key] += self.alpha * value * (reward + diff)
 
     def final(self, state):
         "Called at the end of each game."

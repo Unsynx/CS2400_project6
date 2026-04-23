@@ -211,9 +211,9 @@ class ApproximateQAgent(PacmanQAgent):
         """
         "*** YOUR CODE HERE ***"
         features = self.featExtractor.getFeatures(state, action)
+        diff = self.discount * self.computeValueFromQValues(nextState) - self.getQValue(state, action)
 
         for key, value in features.items():
-            diff = self.discount * self.computeValueFromQValues(nextState) - self.getQValue(state, action)
             self.weights[key] += self.alpha * value * (reward + diff)
 
     def final(self, state):

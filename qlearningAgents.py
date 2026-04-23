@@ -43,6 +43,8 @@ class QLearningAgent(ReinforcementAgent):
         ReinforcementAgent.__init__(self, **args)
 
         "*** YOUR CODE HERE ***"
+        # "2D array", states, actions
+        self.qValues = util.Counter()
 
     def getQValue(self, state, action):
         """
@@ -51,8 +53,10 @@ class QLearningAgent(ReinforcementAgent):
           or the Q node value otherwise
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
-
+        try:
+            return self.qValues.get(state).get(action)
+        except KeyError:
+            return 0.0
 
     def computeValueFromQValues(self, state):
         """
@@ -62,7 +66,32 @@ class QLearningAgent(ReinforcementAgent):
           terminal state, you should return a value of 0.0.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        """
+        In computeActionFromQValues(), you should break ties randomly for better behavior.  
+        (As compared with having an arbitrary preference for certain actions due to the 
+        order in which you consider them.)  Although for large problems it can be somewhat slow, 
+        the random.choice() function gives a simple solution here.
+        """
+        unchecked_actions = self.getLegalActions(state)
+        choices = []
+        best = -math.inf
+        actions: util.Counter = self.qValues.get(state)
+        for action, value in actions.items():
+            if value > best:
+                choices.clear()
+                choices.append(action)
+                best = value
+            elif value == best:
+                choices.append(action)
+            unchecked_actions.remove(action)
+
+        if best <= 0:
+            if best == 0: unchecked_actions.extend(choices)
+            return random.choice(unchecked_actions)
+
+        return random.choice(choices)
+
+        # doesn't return numerical values
 
     def computeActionFromQValues(self, state):
         """
@@ -71,7 +100,11 @@ class QLearningAgent(ReinforcementAgent):
           you should return None.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        legal_actions = self.getLegalActions(state)
+        if legal_actions.is_empty(): return None
+        return self.computeValueFromQValues(state)
+
+
 
     def getAction(self, state):
         """
@@ -102,7 +135,9 @@ class QLearningAgent(ReinforcementAgent):
           it will be called on your behalf
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        new_q_value = (1 - self.alpha) * self.getQValue(state, action)
+        new_q_value += self.alpha * (reward + self.discount * self.computeValueFromQValues(nextState))
+        self.qValues[state][action] = new_q_value
 
     def getPolicy(self, state):
         return self.computeActionFromQValues(state)
